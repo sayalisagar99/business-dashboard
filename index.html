@@ -1,0 +1,2006 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Professional Business Dashboard</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#2563eb',
+                        secondary: '#1d4ed8',
+                        dark: '#0f172a',
+                        accent: '#3b82f6',
+                        light: '#f8fafc',
+                        surface: '#e2e8f0'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f1f5f9;
+        }
+        
+        .sidebar {
+            transition: all 0.3s ease;
+            background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);
+        }
+        
+        .card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border: 1px solid #e2e8f0;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+        
+        .login-container {
+            background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
+        }
+        
+        .tab-content {
+            animation: fadeIn 0.4s ease;
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .nav-item.active {
+            background: rgba(37, 99, 235, 0.2);
+            border-left: 3px solid #2563eb;
+        }
+        
+        .nav-item.active i {
+            color: #2563eb;
+        }
+        
+        .form-control:focus {
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2);
+        }
+        
+        .task-item {
+            transition: all 0.3s ease;
+        }
+        
+        .task-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        }
+        
+        .dragging {
+            opacity: 0.7;
+            transform: scale(1.02);
+        }
+        
+        .drag-over {
+            background-color: rgba(59, 130, 246, 0.1);
+        }
+        
+        .data-table th {
+            background-color: #f3f4f6;
+        }
+        
+        .data-table tr:nth-child(even) {
+            background-color: #f9fafb;
+        }
+        
+        .data-table tr:hover {
+            background-color: #f0f9ff;
+        }
+        /* Toast notifications */
+        
+        .toast {
+            animation: slideIn 0.3s ease, slideOut 0.3s ease 2.7s;
+        }
+        
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+            }
+            to {
+                transform: translateX(0);
+            }
+        }
+        
+        @keyframes slideOut {
+            from {
+                transform: translateX(0);
+            }
+            to {
+                transform: translateX(100%);
+            }
+        }
+        /* Form status */
+        
+        .form-status {
+            animation: fadeInOut 3s ease;
+        }
+        
+        @keyframes fadeInOut {
+            0%,
+            100% {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            10%,
+            90% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        /* Chart styles */
+        
+        .chart-container {
+            position: relative;
+            height: 300px;
+        }
+        
+        .bar {
+            position: absolute;
+            bottom: 0;
+            width: 40px;
+            background: linear-gradient(to top, #3b82f6, #60a5fa);
+            border-radius: 4px 4px 0 0;
+            transition: all 0.3s ease;
+        }
+        
+        .bar:hover {
+            transform: scale(1.05);
+            background: linear-gradient(to top, #2563eb, #3b82f6);
+        }
+    </style>
+</head>
+
+<body class="bg-gray-100">
+    <!-- Login Page -->
+    <div class="login-container min-h-screen flex items-center justify-center p-4" id="login-page">
+        <div class="bg-white rounded-2xl shadow-xl p-8 w-full max-w-md">
+            <div class="text-center mb-10">
+                <!-- Binance Logo -->
+                <div class="mx-auto mb-4 flex justify-center">
+                    <img src="data:image/jpeg;base64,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"
+                        alt="Binance Logo" class="h-12">
+                </div>
+                <h1 class="text-3xl font-bold text-gray-800">Business Dashboard</h1>
+                <p class="text-gray-600 mt-2">Sign in to your account</p>
+            </div>
+
+            <div class="space-y-6">
+                <div>
+                    <label class="block text-gray-700 font-medium mb-2" for="employee-id">Employee ID</label>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <i class="far fa-user text-gray-400"></i>
+                        </div>
+                        <input type="text" id="employee-id" class="w-full pl-10 pr-3 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 form-control" placeholder="Enter your employee ID">
+                    </div>
+                    <div class="text-red-500 text-sm mt-1 hidden" id="id-error">Please enter your employee ID</div>
+                </div>
+
+                <div>
+                    <label class="block text-gray-700 font-medium mb-2" for="password">Password</label>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <i class="fas fa-lock text-gray-400"></i>
+                        </div>
+                        <input type="password" id="password" class="w-full pl-10 pr-3 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 form-control" placeholder="Enter your password">
+                    </div>
+                    <div class="text-red-500 text-sm mt-1 hidden" id="password-error">Please enter your password</div>
+                    <div class="text-red-500 text-sm mt-1 hidden" id="login-error">Invalid employee ID or password</div>
+                </div>
+
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center">
+                        <input id="remember" type="checkbox" class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded">
+                        <label for="remember" class="ml-2 block text-sm text-gray-700">Remember me</label>
+                    </div>
+                    <a href="#" class="text-sm text-blue-600 hover:text-blue-800">Forgot password?</a>
+                </div>
+
+                <button class="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-3 rounded-lg transition duration-300 shadow-md" onclick="login()">
+                    Sign In
+                </button>
+            </div>
+
+            <div class="mt-8 text-center text-gray-600 text-sm">
+                <p>© 2023 Business Dashboard. All rights reserved.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dashboard -->
+    <div class="hidden" id="dashboard">
+        <div class="flex h-screen">
+            <!-- Sidebar -->
+            <div class="sidebar w-64 flex flex-col text-white">
+                <div class="p-6 border-b border-gray-700">
+                    <div class="flex items-center">
+                        <div class="bg-blue-500 w-10 h-10 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-building text-white"></i>
+                        </div>
+                        <h2 class="text-xl font-bold ml-3">BusinessPro</h2>
+                    </div>
+                </div>
+
+                <div class="flex-1 overflow-y-auto py-4">
+                    <nav class="space-y-1 px-4">
+                        <a href="#" class="nav-item flex items-center px-4 py-3 text-gray-300 hover:bg-gray-800 rounded-lg group transition-all" onclick="switchTab('dashboard-home')">
+                            <i class="fas fa-home text-gray-400 group-hover:text-white mr-3"></i>
+                            <span>Dashboard</span>
+                        </a>
+                        <a href="#" class="nav-item flex items-center px-4 py-3 text-gray-300 hover:bg-gray-800 rounded-lg group transition-all" onclick="switchTab('new-data')">
+                            <i class="fas fa-plus-circle text-gray-400 group-hover:text-white mr-3"></i>
+                            <span>New Data</span>
+                        </a>
+                        <a href="#" class="nav-item flex items-center px-4 py-3 text-gray-300 hover:bg-gray-800 rounded-lg group transition-all" onclick="switchTab('daily-calls')">
+                            <i class="fas fa-phone-alt text-gray-400 group-hover:text-white mr-3"></i>
+                            <span>Daily Calls</span>
+                        </a>
+                        <a href="#" class="nav-item flex items-center px-4 py-3 text-gray-300 hover:bg-gray-800 rounded-lg group transition-all" onclick="switchTab('sales-report')">
+                            <i class="fas fa-chart-line text-gray-400 group-hover:text-white mr-3"></i>
+                            <span>Sales Report</span>
+                        </a>
+                        <a href="#" class="nav-item flex items-center px-4 py-3 text-gray-300 hover:bg-gray-800 rounded-lg group transition-all" onclick="switchTab('amc')">
+                            <i class="fas fa-calendar-check text-gray-400 group-hover:text-white mr-3"></i>
+                            <span>AMC</span>
+                        </a>
+                        <a href="#" class="nav-item flex items-center px-4 py-3 text-gray-300 hover:bg-gray-800 rounded-lg group transition-all" onclick="switchTab('task-board')">
+                            <i class="fas fa-tasks text-gray-400 group-hover:text-white mr-3"></i>
+                            <span>Task Board</span>
+                        </a>
+                        <a href="#" class="nav-item flex items-center px-4 py-3 text-gray-300 hover:bg-gray-800 rounded-lg group transition-all" onclick="switchTab('data-view')">
+                            <i class="fas fa-database text-gray-400 group-hover:text-white mr-3"></i>
+                            <span>View Data</span>
+                        </a>
+                    </nav>
+                </div>
+
+                <div class="p-4 border-t border-gray-700">
+                    <a href="#" class="flex items-center px-4 py-3 text-gray-300 hover:bg-red-900 rounded-lg group transition-all" onclick="logout()">
+                        <i class="fas fa-sign-out-alt text-gray-400 group-hover:text-red-400 mr-3"></i>
+                        <span>Logout</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Main Content -->
+            <div class="flex-1 overflow-y-auto bg-gray-50">
+                <!-- Top Bar -->
+                <div class="bg-white shadow-sm">
+                    <div class="flex justify-between items-center px-6 py-4">
+                        <div>
+                            <h1 class="text-xl font-bold text-gray-800" id="current-tab">Dashboard</h1>
+                        </div>
+                        <div class="flex items-center space-x-4">
+                            <div class="relative">
+                                <button class="text-gray-500 hover:text-gray-700" onclick="showNotifications()">
+                                    <i class="far fa-bell text-xl"></i>
+                                    <span class="absolute top-0 right-0 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center" id="notification-count">3</span>
+                                </button>
+                            </div>
+                            <div class="relative">
+                                <button class="flex items-center space-x-2 text-gray-700 group cursor-pointer" onclick="showUserProfile()">
+                                    <div class="bg-blue-100 w-8 h-8 rounded-full flex items-center justify-center">
+                                        <span class="text-blue-800 font-medium" id="user-initials">JD</span>
+                                    </div>
+                                    <span class="font-medium" id="user-name">John Doe</span>
+                                    <i class="fas fa-chevron-down text-xs text-gray-400 group-hover:text-gray-600"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Content Area -->
+                <div class="p-6">
+                    <!-- Dashboard Home -->
+                    <div id="dashboard-home" class="tab-content">
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
+                            <div class="card bg-white rounded-xl p-6">
+                                <div class="flex justify-between">
+                                    <div>
+                                        <h3 class="text-gray-500 font-medium">Total Revenue</h3>
+                                        <p class="text-3xl font-bold mt-2">$24,569</p>
+                                    </div>
+                                    <div class="bg-green-100 w-12 h-12 rounded-lg flex items-center justify-center">
+                                        <i class="fas fa-dollar-sign text-green-600 text-xl"></i>
+                                    </div>
+                                </div>
+                                <div class="mt-4">
+                                    <div class="flex items-center text-green-600">
+                                        <i class="fas fa-arrow-up mr-1"></i>
+                                        <span class="text-sm font-medium">12.5% from last month</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="card bg-white rounded-xl p-6">
+                                <div class="flex justify-between">
+                                    <div>
+                                        <h3 class="text-gray-500 font-medium">New Clients</h3>
+                                        <p class="text-3xl font-bold mt-2">142</p>
+                                    </div>
+                                    <div class="bg-blue-100 w-12 h-12 rounded-lg flex items-center justify-center">
+                                        <i class="fas fa-users text-blue-600 text-xl"></i>
+                                    </div>
+                                </div>
+                                <div class="mt-4">
+                                    <div class="flex items-center text-green-600">
+                                        <i class="fas fa-arrow-up mr-1"></i>
+                                        <span class="text-sm font-medium">8.2% from last month</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="card bg-white rounded-xl p-6">
+                                <div class="flex justify-between">
+                                    <div>
+                                        <h3 class="text-gray-500 font-medium">Pending Tasks</h3>
+                                        <p class="text-3xl font-bold mt-2">17</p>
+                                    </div>
+                                    <div class="bg-yellow-100 w-12 h-12 rounded-lg flex items-center justify-center">
+                                        <i class="fas fa-tasks text-yellow-600 text-xl"></i>
+                                    </div>
+                                </div>
+                                <div class="mt-4">
+                                    <div class="flex items-center text-red-600">
+                                        <i class="fas fa-arrow-down mr-1"></i>
+                                        <span class="text-sm font-medium">3.1% from last month</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="card bg-white rounded-xl p-6">
+                                <div class="flex justify-between">
+                                    <div>
+                                        <h3 class="text-gray-500 font-medium">Conversion Rate</h3>
+                                        <p class="text-3xl font-bold mt-2">24.8%</p>
+                                    </div>
+                                    <div class="bg-purple-100 w-12 h-12 rounded-lg flex items-center justify-center">
+                                        <i class="fas fa-percentage text-purple-600 text-xl"></i>
+                                    </div>
+                                </div>
+                                <div class="mt-4">
+                                    <div class="flex items-center text-green-600">
+                                        <i class="fas fa-arrow-up mr-1"></i>
+                                        <span class="text-sm font-medium">4.7% from last month</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+                            <div class="card bg-white rounded-xl p-6">
+                                <div class="flex justify-between items-center mb-6">
+                                    <h3 class="text-lg font-bold text-gray-800">Revenue Overview</h3>
+                                    <div>
+                                        <button class="text-sm text-blue-600 hover:text-blue-800">View Report</button>
+                                    </div>
+                                </div>
+                                <div class="chart-container bg-gray-50 h-80 rounded-lg p-4 flex items-center justify-center">
+                                    <div class="flex items-end justify-center space-x-4 h-full w-full" id="revenue-chart">
+                                        <!-- Chart bars will be generated here -->
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="card bg-white rounded-xl p-6">
+                                <div class="flex justify-between items-center mb-6">
+                                    <h3 class="text-lg font-bold text-gray-800">Recent Activity</h3>
+                                    <div>
+                                        <button class="text-sm text-blue-600 hover:text-blue-800" onclick="showAllActivities()">View All</button>
+                                    </div>
+                                </div>
+                                <div class="space-y-4" id="recent-activities">
+                                    <!-- Activities will be loaded here -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- New Data Form -->
+                    <div id="new-data" class="tab-content hidden">
+                        <div class="card bg-white rounded-xl p-6">
+                            <h2 class="text-xl font-bold text-gray-800 mb-6">New Business Data</h2>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                                <div>
+                                    <label class="block text-gray-700 font-medium mb-2">Business Name *</label>
+                                    <input type="text" id="business-name" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 form-control" placeholder="Enter business name">
+                                </div>
+
+                                <div>
+                                    <label class="block text-gray-700 font-medium mb-2">Owner *</label>
+                                    <input type="text" id="business-owner" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 form-control" placeholder="Enter owner name">
+                                </div>
+
+                                <div>
+                                    <label class="block text-gray-700 font-medium mb-2">Contact *</label>
+                                    <input type="tel" id="business-contact" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 form-control" placeholder="Enter contact number">
+                                </div>
+
+                                <div>
+                                    <label class="block text-gray-700 font-medium mb-2">City</label>
+                                    <input type="text" id="business-city" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 form-control" placeholder="Enter city">
+                                </div>
+
+                                <div>
+                                    <label class="block text-gray-700 font-medium mb-2">Category</label>
+                                    <select id="business-category" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 form-control">
+                                        <option value="">Select Category</option>
+                                        <option value="Retail">Retail</option>
+                                        <option value="Service">Service</option>
+                                        <option value="Manufacturing">Manufacturing</option>
+                                        <option value="Technology">Technology</option>
+                                    </select>
+                                </div>
+
+                                <div>
+                                    <label class="block text-gray-700 font-medium mb-2">Product</label>
+                                    <input type="text" id="business-product" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 form-control" placeholder="Enter product">
+                                </div>
+
+                                <div>
+                                    <label class="block text-gray-700 font-medium mb-2">Amount (₹)</label>
+                                    <input type="number" id="business-amount" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 form-control" placeholder="Enter amount">
+                                </div>
+
+                                <div>
+                                    <label class="block text-gray-700 font-medium mb-2">Response</label>
+                                    <select id="business-response" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 form-control">
+                                        <option value="">Select Response</option>
+                                        <option value="Interested">Interested</option>
+                                        <option value="Not Interested">Not Interested</option>
+                                        <option value="Call Back">Call Back</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="mb-6">
+                                <label class="block text-gray-700 font-medium mb-2">Remark</label>
+                                <textarea id="business-remark" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 form-control" rows="3" placeholder="Enter remarks"></textarea>
+                            </div>
+
+                            <div class="flex justify-end space-x-4">
+                                <button class="px-6 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition" onclick="resetForm('new-data')">Reset</button>
+                                <button class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition" onclick="submitNewData()">Submit</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Daily Calls Form -->
+                    <div id="daily-calls" class="tab-content hidden">
+                        <div class="card bg-white rounded-xl p-6">
+                            <h2 class="text-xl font-bold text-gray-800 mb-6">Daily Call Records</h2>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                                <div>
+                                    <label class="block text-gray-700 font-medium mb-2">Call Date *</label>
+                                    <input type="date" id="call-date" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 form-control">
+                                </div>
+
+                                <div>
+                                    <label class="block text-gray-700 font-medium mb-2">Business Name *</label>
+                                    <input type="text" id="call-business-name" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 form-control" placeholder="Enter business name">
+                                </div>
+
+                                <div>
+                                    <label class="block text-gray-700 font-medium mb-2">Contact Person *</label>
+                                    <input type="text" id="call-contact-person" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 form-control" placeholder="Enter contact person">
+                                </div>
+
+                                <div>
+                                    <label class="block text-gray-700 font-medium mb-2">Contact Number *</label>
+                                    <input type="tel" id="call-contact-number" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 form-control" placeholder="Enter contact number">
+                                </div>
+
+                                <div>
+                                    <label class="block text-gray-700 font-medium mb-2">Call Duration</label>
+                                    <input type="text" id="call-duration" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 form-control" placeholder="Enter duration (min)">
+                                </div>
+
+                                <div>
+                                    <label class="block text-gray-700 font-medium mb-2">Call Outcome</label>
+                                    <select id="call-outcome" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 form-control">
+                                        <option value="">Select Outcome</option>
+                                        <option value="Positive">Positive</option>
+                                        <option value="Neutral">Neutral</option>
+                                        <option value="Negative">Negative</option>
+                                        <option value="Follow-up">Follow-up</option>
+                                    </select>
+                                </div>
+
+                                <div>
+                                    <label class="block text-gray-700 font-medium mb-2">Follow-up Date</label>
+                                    <input type="date" id="follow-up-date" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 form-control">
+                                </div>
+
+                                <div>
+                                    <label class="block text-gray-700 font-medium mb-2">Call Taken By *</label>
+                                    <input type="text" id="call-taken-by" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 form-control" placeholder="Enter your name">
+                                </div>
+                            </div>
+
+                            <div class="mb-6">
+                                <label class="block text-gray-700 font-medium mb-2">Call Summary</label>
+                                <textarea id="call-summary" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 form-control" rows="3" placeholder="Enter call summary"></textarea>
+                            </div>
+
+                            <div class="flex justify-end space-x-4">
+                                <button class="px-6 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition" onclick="resetForm('daily-calls')">Reset</button>
+                                <button class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition" onclick="submitDailyCall()">Save Call</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Sales Report Form -->
+                    <div id="sales-report" class="tab-content hidden">
+                        <div class="card bg-white rounded-xl p-6">
+                            <h2 class="text-xl font-bold text-gray-800 mb-6">Sales Report</h2>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                                <div>
+                                    <label class="block text-gray-700 font-medium mb-2">Report Period *</label>
+                                    <select id="report-period" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 form-control">
+                                        <option value="">Select Period</option>
+                                        <option value="daily">Daily</option>
+                                        <option value="weekly">Weekly</option>
+                                        <option value="monthly">Monthly</option>
+                                        <option value="quarterly">Quarterly</option>
+                                        <option value="yearly">Yearly</option>
+                                    </select>
+                                </div>
+
+                                <div>
+                                    <label class="block text-gray-700 font-medium mb-2">Date Range *</label>
+                                    <div class="flex space-x-2">
+                                        <input type="date" id="date-from" class="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 form-control">
+                                        <span class="flex items-center">to</span>
+                                        <input type="date" id="date-to" class="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 form-control">
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label class="block text-gray-700 font-medium mb-2">Total Sales *</label>
+                                    <input type="number" id="total-sales" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 form-control" placeholder="Enter total sales">
+                                </div>
+
+                                <div>
+                                    <label class="block text-gray-700 font-medium mb-2">New Customers</label>
+                                    <input type="number" id="new-customers" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 form-control" placeholder="Enter number">
+                                </div>
+
+                                <div>
+                                    <label class="block text-gray-700 font-medium mb-2">Top Product</label>
+                                    <input type="text" id="top-product" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 form-control" placeholder="Enter product name">
+                                </div>
+
+                                <div>
+                                    <label class="block text-gray-700 font-medium mb-2">Conversion Rate</label>
+                                    <input type="text" id="conversion-rate" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 form-control" placeholder="Enter rate">
+                                </div>
+
+                                <div>
+                                    <label class="block text-gray-700 font-medium mb-2">Sales Representative *</label>
+                                    <input type="text" id="sales-representative" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 form-control" placeholder="Enter name">
+                                </div>
+
+                                <div>
+                                    <label class="block text-gray-700 font-medium mb-2">Region</label>
+                                    <select id="sales-region" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 form-control">
+                                        <option value="">Select Region</option>
+                                        <option value="north">North</option>
+                                        <option value="south">South</option>
+                                        <option value="east">East</option>
+                                        <option value="west">West</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="mb-6">
+                                <label class="block text-gray-700 font-medium mb-2">Analysis & Notes</label>
+                                <textarea id="sales-analysis" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 form-control" rows="4" placeholder="Enter analysis and notes"></textarea>
+                            </div>
+
+                            <div class="flex justify-end space-x-4">
+                                <button class="px-6 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition" onclick="resetForm('sales-report')">Reset</button>
+                                <button class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition" onclick="submitSalesReport()">Generate Report</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- AMC Form -->
+                    <div id="amc" class="tab-content hidden">
+                        <div class="card bg-white rounded-xl p-6">
+                            <h2 class="text-xl font-bold text-gray-800 mb-6">AMC (Annual Maintenance Contract)</h2>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                                <div>
+                                    <label class="block text-gray-700 font-medium mb-2">Client Name *</label>
+                                    <input type="text" id="amc-client-name" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 form-control" placeholder="Enter client name">
+                                </div>
+
+                                <div>
+                                    <label class="block text-gray-700 font-medium mb-2">Contract ID *</label>
+                                    <input type="text" id="amc-contract-id" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 form-control" placeholder="Enter contract ID">
+                                </div>
+
+                                <div>
+                                    <label class="block text-gray-700 font-medium mb-2">Start Date *</label>
+                                    <input type="date" id="amc-start-date" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 form-control">
+                                </div>
+
+                                <div>
+                                    <label class="block text-gray-700 font-medium mb-2">End Date *</label>
+                                    <input type="date" id="amc-end-date" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 form-control">
+                                </div>
+
+                                <div>
+                                    <label class="block text-gray-700 font-medium mb-2">Contract Value *</label>
+                                    <input type="number" id="amc-contract-value" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 form-control" placeholder="Enter value">
+                                </div>
+
+                                <div>
+                                    <label class="block text-gray-700 font-medium mb-2">Payment Status</label>
+                                    <select id="amc-payment-status" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 form-control">
+                                        <option value="">Select Status</option>
+                                        <option value="paid">Paid</option>
+                                        <option value="pending">Pending</option>
+                                        <option value="partial">Partial</option>
+                                    </select>
+                                </div>
+
+                                <div>
+                                    <label class="block text-gray-700 font-medium mb-2">Renewal Date</label>
+                                    <input type="date" id="amc-renewal-date" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 form-control">
+                                </div>
+
+                                <div>
+                                    <label class="block text-gray-700 font-medium mb-2">Account Manager *</label>
+                                    <input type="text" id="amc-account-manager" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 form-control" placeholder="Enter manager name">
+                                </div>
+                            </div>
+
+                            <div class="mb-6">
+                                <label class="block text-gray-700 font-medium mb-2">Services Included</label>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+                                    <div class="flex items-center">
+                                        <input type="checkbox" id="service-hardware" class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded">
+                                        <label for="service-hardware" class="ml-2 text-gray-700">Hardware Maintenance</label>
+                                    </div>
+                                    <div class="flex items-center">
+                                        <input type="checkbox" id="service-software" class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded">
+                                        <label for="service-software" class="ml-2 text-gray-700">Software Updates</label>
+                                    </div>
+                                    <div class="flex items-center">
+                                        <input type="checkbox" id="service-support" class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded">
+                                        <label for="service-support" class="ml-2 text-gray-700">24/7 Support</label>
+                                    </div>
+                                    <div class="flex items-center">
+                                        <input type="checkbox" id="service-onsite" class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded">
+                                        <label for="service-onsite" class="ml-2 text-gray-700">On-site Visits</label>
+                                    </div>
+                                    <div class="flex items-center">
+                                        <input type="checkbox" id="service-remote" class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded">
+                                        <label for="service-remote" class="ml-2 text-gray-700">Remote Assistance</label>
+                                    </div>
+                                    <div class="flex items-center">
+                                        <input type="checkbox" id="service-training" class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded">
+                                        <label for="service-training" class="ml-2 text-gray-700">Training Sessions</label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="flex justify-end space-x-4">
+                                <button class="px-6 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition" onclick="resetForm('amc')">Reset</button>
+                                <button class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition" onclick="submitAMC()">Save Contract</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Task Board -->
+                    <div id="task-board" class="tab-content hidden">
+                        <div class="card bg-white rounded-xl p-6">
+                            <h2 class="text-xl font-bold text-gray-800 mb-6">Task Management Board</h2>
+
+                            <div class="mb-6">
+                                <div class="flex flex-col md:flex-row gap-3">
+                                    <input type="text" id="new-task-input" class="flex-grow px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Enter new task">
+                                    <button class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition flex items-center" onclick="addTask()">
+                                        <i class="fas fa-plus mr-2"></i> Add Task
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                                <!-- To Do Column -->
+                                <div class="bg-gray-50 rounded-xl p-4">
+                                    <div class="flex justify-between items-center mb-4 pb-2 border-b border-gray-300">
+                                        <h3 class="font-semibold text-gray-800">To Do</h3>
+                                        <span class="bg-gray-500 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs" id="todo-count">3</span>
+                                    </div>
+                                    <div class="space-y-3 min-h-[200px]" id="todo-list" ondrop="drop(event)" ondragover="allowDrop(event)">
+                                        <div class="task-item bg-white p-4 rounded-lg shadow cursor-move border-l-4 border-blue-500" draggable="true" ondragstart="dragStart(event)" id="task-1">
+                                            <div class="flex justify-between">
+                                                <div>Prepare quarterly sales report</div>
+                                                <button class="text-gray-400 hover:text-red-500" onclick="deleteTask('task-1')">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            </div>
+                                            <div class="text-xs text-gray-500 mt-2">Due: Tomorrow</div>
+                                        </div>
+                                        <div class="task-item bg-white p-4 rounded-lg shadow cursor-move border-l-4 border-blue-500" draggable="true" ondragstart="dragStart(event)" id="task-2">
+                                            <div class="flex justify-between">
+                                                <div>Call client for contract renewal</div>
+                                                <button class="text-gray-400 hover:text-red-500" onclick="deleteTask('task-2')">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            </div>
+                                            <div class="text-xs text-gray-500 mt-2">Due: Today</div>
+                                        </div>
+                                        <div class="task-item bg-white p-4 rounded-lg shadow cursor-move border-l-4 border-blue-500" draggable="true" ondragstart="dragStart(event)" id="task-3">
+                                            <div class="flex justify-between">
+                                                <div>Schedule team meeting</div>
+                                                <button class="text-gray-400 hover:text-red-500" onclick="deleteTask('task-3')">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            </div>
+                                            <div class="text-xs text-gray-500 mt-2">Due: This week</div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- In Progress Column -->
+                                <div class="bg-gray-50 rounded-xl p-4">
+                                    <div class="flex justify-between items-center mb-4 pb-2 border-b border-gray-300">
+                                        <h3 class="font-semibold text-gray-800">In Progress</h3>
+                                        <span class="bg-yellow-500 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs" id="in-progress-count">2</span>
+                                    </div>
+                                    <div class="space-y-3 min-h-[200px]" id="in-progress-list" ondrop="drop(event)" ondragover="allowDrop(event)">
+                                        <div class="task-item bg-white p-4 rounded-lg shadow cursor-move border-l-4 border-yellow-500" draggable="true" ondragstart="dragStart(event)" id="task-4">
+                                            <div class="flex justify-between">
+                                                <div>Develop new marketing strategy</div>
+                                                <button class="text-gray-400 hover:text-red-500" onclick="deleteTask('task-4')">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            </div>
+                                            <div class="text-xs text-gray-500 mt-2">Due: Next week</div>
+                                        </div>
+                                        <div class="task-item bg-white p-4 rounded-lg shadow cursor-move border-l-4 border-yellow-500" draggable="true" ondragstart="dragStart(event)" id="task-5">
+                                            <div class="flex justify-between">
+                                                <div>Update client database</div>
+                                                <button class="text-gray-400 hover:text-red-500" onclick="deleteTask('task-5')">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            </div>
+                                            <div class="text-xs text-gray-500 mt-2">Due: Tomorrow</div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Done Column -->
+                                <div class="bg-gray-50 rounded-xl p-4">
+                                    <div class="flex justify-between items-center mb-4 pb-2 border-b border-gray-300">
+                                        <h3 class="font-semibold text-gray-800">Done</h3>
+                                        <span class="bg-green-500 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs" id="done-count">1</span>
+                                    </div>
+                                    <div class="space-y-3 min-h-[200px]" id="done-list" ondrop="drop(event)" ondragover="allowDrop(event)">
+                                        <div class="task-item bg-white p-4 rounded-lg shadow cursor-move border-l-4 border-green-500" draggable="true" ondragstart="dragStart(event)" id="task-6">
+                                            <div class="flex justify-between">
+                                                <div>Complete team meeting presentation</div>
+                                                <button class="text-gray-400 hover:text-red-500" onclick="deleteTask('task-6')">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            </div>
+                                            <div class="text-xs text-gray-500 mt-2">Completed: Today</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- View Data -->
+                    <div id="data-view" class="tab-content hidden">
+                        <div class="card bg-white rounded-xl p-6">
+                            <h2 class="text-xl font-bold text-gray-800 mb-6">Business Data Overview</h2>
+
+                            <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4">
+                                <div class="flex flex-wrap gap-2">
+                                    <input type="text" id="data-search" class="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Search..." onkeyup="filterData()">
+                                    <select class="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" id="data-category" onchange="filterData()">
+                                        <option value="">All Categories</option>
+                                        <option>Business Data</option>
+                                        <option>Daily Calls</option>
+                                        <option>Sales Reports</option>
+                                        <option>AMC Contracts</option>
+                                    </select>
+                                    <select class="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" id="data-status" onchange="filterData()">
+                                        <option value="">All Statuses</option>
+                                        <option>Active</option>
+                                        <option>Pending</option>
+                                        <option>Completed</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <button class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition">
+                                        <i class="fas fa-download mr-2"></i> Export
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-sm data-table">
+                                    <thead>
+                                        <tr class="bg-gray-100 text-gray-700">
+                                            <th class="p-3 text-left">Type</th>
+                                            <th class="p-3 text-left">Name/Title</th>
+                                            <th class="p-3 text-left">Contact/Client</th>
+                                            <th class="p-3 text-left">Details</th>
+                                            <th class="p-3 text-left">Amount/Value</th>
+                                            <th class="p-3 text-left">Date</th>
+                                            <th class="p-3 text-left">Status</th>
+                                            <th class="p-3 text-left">Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="data-table-body">
+                                        <!-- Data will be populated by JavaScript -->
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <div class="mt-6 flex justify-between items-center">
+                                <div class="text-gray-600" id="data-count">
+                                    Showing 0 entries
+                                </div>
+                                <div class="flex space-x-2">
+                                    <button class="px-3 py-1 border border-gray-300 rounded hover:bg-gray-100">&laquo;</button>
+                                    <button class="px-3 py-1 bg-blue-600 text-white rounded">1</button>
+                                    <button class="px-3 py-1 border border-gray-300 rounded hover:bg-gray-100">2</button>
+                                    <button class="px-3 py-1 border border-gray-300 rounded hover:bg-gray-100">3</button>
+                                    <button class="px-3 py-1 border border-gray-300 rounded hover:bg-gray-100">&raquo;</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- User Profile Modal -->
+    <div id="user-profile-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-xl p-6 w-full max-w-md">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-bold text-gray-800">User Profile</h3>
+                <button class="text-gray-500 hover:text-gray-700" onclick="closeProfileModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div id="profile-content">
+                <!-- Profile content will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Notifications Modal -->
+    <div id="notifications-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-xl p-6 w-full max-w-md">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-bold text-gray-800">Notifications</h3>
+                <button class="text-gray-500 hover:text-gray-700" onclick="closeNotificationsModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div id="notifications-content" class="max-h-96 overflow-y-auto">
+                <!-- Notifications will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Activities Modal -->
+    <div id="activities-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-xl p-6 w-full max-w-2xl">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-bold text-gray-800">All Activities</h3>
+                <button class="text-gray-500 hover:text-gray-700" onclick="closeActivitiesModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div id="activities-content" class="max-h-96 overflow-y-auto">
+                <!-- All activities will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Form Status Indicator -->
+    <div id="form-status" class="fixed top-4 left-1/2 transform -translate-x-1/2 bg-blue-100 border border-blue-300 text-blue-700 px-4 py-2 rounded-lg shadow-lg z-40 hidden">
+        <i class="fas fa-info-circle mr-2"></i>
+        <span id="status-message"></span>
+    </div>
+
+    <script>
+        // Valid credentials (for demo purposes)
+        const validCredentials = {
+            'EMP001': {
+                password: 'password1',
+                name: 'Sayali Sagar'
+            },
+            'EMP002': {
+                password: 'password2',
+                name: 'Sarah Johnson'
+            },
+            'EMP003': {
+                password: 'password3',
+                name: 'Michael Chen'
+            }
+        };
+
+        // User profile data
+        const userProfiles = {
+            'EMP001': {
+                name: 'Sayali Sagar',
+                email: 'sayali.sagar@company.com',
+                phone: '+91 98765 43210',
+                address: '123 Business Street, Mumbai, Maharashtra 400001',
+                education: 'Computer Engineering',
+                position: 'Senior Business Analyst',
+                department: 'Sales & Analytics'
+            },
+            'EMP002': {
+                name: 'Sarah Johnson',
+                email: 'sarah.johnson@company.com',
+                phone: '+1 555-0123',
+                address: '456 Corporate Ave, New York, NY 10001',
+                education: 'Business Administration',
+                position: 'Sales Manager',
+                department: 'Sales'
+            },
+            'EMP003': {
+                name: 'Michael Chen',
+                email: 'michael.chen@company.com',
+                phone: '+1 555-0124',
+                address: '789 Tech Park, San Francisco, CA 94102',
+                education: 'Computer Science',
+                position: 'Data Analyst',
+                department: 'Analytics'
+            }
+        };
+
+        // Data storage for all forms
+        let businessData = JSON.parse(localStorage.getItem('businessData')) || [];
+        let dailyCallsData = JSON.parse(localStorage.getItem('dailyCallsData')) || [];
+        let salesReportsData = JSON.parse(localStorage.getItem('salesReportsData')) || [];
+        let amcData = JSON.parse(localStorage.getItem('amcData')) || [];
+        let recentActivities = JSON.parse(localStorage.getItem('recentActivities')) || [];
+        let notifications = JSON.parse(localStorage.getItem('notifications')) || [{
+            id: '1',
+            type: 'info',
+            title: 'Welcome to Business Dashboard',
+            message: 'Your account has been successfully activated.',
+            time: '2 hours ago',
+            read: false
+        }, {
+            id: '2',
+            type: 'success',
+            title: 'New Client Added',
+            message: 'Tech Solutions Inc has been added to your client list.',
+            time: '5 hours ago',
+            read: false
+        }, {
+            id: '3',
+            type: 'warning',
+            title: 'Task Deadline Approaching',
+            message: 'Quarterly report submission is due tomorrow.',
+            time: '1 day ago',
+            read: false
+        }];
+
+        // Initialize the app
+        document.addEventListener('DOMContentLoaded', function() {
+            // Hide all error messages initially
+            document.getElementById('id-error').style.display = 'none';
+            document.getElementById('password-error').style.display = 'none';
+            document.getElementById('login-error').style.display = 'none';
+
+            // Set default active tab
+            document.querySelector('.nav-item').classList.add('active');
+
+            // Add click event to user profile
+            document.querySelector('.flex.items-center.space-x-2.text-gray-700.group').addEventListener('click', showUserProfile);
+
+            // Initialize data table
+            renderDataTable();
+
+            // Initialize revenue chart
+            initRevenueChart();
+
+            // Load recent activities
+            loadRecentActivities();
+
+            // Update notification count
+            updateNotificationCount();
+        });
+
+        // Login function
+        function login() {
+            const employeeId = document.getElementById('employee-id').value.trim();
+            const password = document.getElementById('password').value.trim();
+
+            // Reset error messages
+            document.getElementById('id-error').style.display = 'none';
+            document.getElementById('password-error').style.display = 'none';
+            document.getElementById('login-error').style.display = 'none';
+
+            // Validate inputs
+            let isValid = true;
+
+            if (!employeeId) {
+                document.getElementById('id-error').style.display = 'block';
+                isValid = false;
+            }
+
+            if (!password) {
+                document.getElementById('password-error').style.display = 'block';
+                isValid = false;
+            }
+
+            if (!isValid) return;
+
+            // Check credentials
+            if (validCredentials[employeeId] && validCredentials[employeeId].password === password) {
+                // Hide login page and show dashboard
+                document.getElementById('login-page').style.display = 'none';
+                document.getElementById('dashboard').style.display = 'flex';
+
+                // Set user name and profile data
+                const userProfile = userProfiles[employeeId];
+                document.getElementById('user-name').textContent = userProfile.name;
+
+                // Set user initials
+                const initials = userProfile.name.split(' ').map(n => n[0]).join('');
+                document.getElementById('user-initials').textContent = initials;
+
+                // Store current user data
+                localStorage.setItem('currentUser', JSON.stringify({
+                    id: employeeId,
+                    ...userProfile
+                }));
+
+                // Add login activity
+                addActivity('login', `${userProfile.name} logged in to the system`);
+
+                showToast(`Welcome back, ${userProfile.name}!`);
+            } else {
+                document.getElementById('login-error').style.display = 'block';
+            }
+        }
+
+        // Logout function
+        function logout() {
+            const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+            if (currentUser) {
+                addActivity('logout', `${currentUser.name} logged out from the system`);
+            }
+
+            document.getElementById('employee-id').value = '';
+            document.getElementById('password').value = '';
+            document.getElementById('login-page').style.display = 'flex';
+            document.getElementById('dashboard').style.display = 'none';
+
+            // Hide error messages
+            document.getElementById('id-error').style.display = 'none';
+            document.getElementById('password-error').style.display = 'none';
+            document.getElementById('login-error').style.display = 'none';
+        }
+
+        // Tab switching
+        function switchTab(tabId) {
+            // Hide all tab contents
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.style.display = 'none';
+            });
+
+            // Show selected tab content
+            document.getElementById(tabId).style.display = 'block';
+
+            // Set current tab title
+            const tabTitle = document.querySelector(`.nav-item[onclick="switchTab('${tabId}')"] span`).textContent;
+            document.getElementById('current-tab').textContent = tabTitle;
+
+            // Remove active class from all nav items
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+
+            // Add active class to clicked nav item
+            event.currentTarget.classList.add('active');
+
+            // Show form status for form tabs
+            if (tabId !== 'dashboard-home') {
+                showFormStatus(`Accessing ${tabTitle} form...`);
+            }
+
+            // Render data table if switching to data view
+            if (tabId === 'data-view') {
+                renderDataTable();
+            }
+
+            // Update revenue chart if switching to dashboard
+            if (tabId === 'dashboard-home') {
+                initRevenueChart();
+            }
+        }
+
+        // Form submission handlers
+        function submitNewData() {
+            const formData = {
+                id: Date.now().toString(),
+                type: 'Business Data',
+                businessName: document.getElementById('business-name').value,
+                owner: document.getElementById('business-owner').value,
+                contact: document.getElementById('business-contact').value,
+                city: document.getElementById('business-city').value,
+                category: document.getElementById('business-category').value,
+                product: document.getElementById('business-product').value,
+                amount: document.getElementById('business-amount').value,
+                response: document.getElementById('business-response').value,
+                remark: document.getElementById('business-remark').value,
+                status: 'Active',
+                date: new Date().toLocaleDateString(),
+                submittedBy: document.getElementById('user-name').textContent
+            };
+
+            // Validate required fields
+            if (!formData.businessName || !formData.owner || !formData.contact) {
+                alert('Please fill in all required fields: Business Name, Owner, and Contact');
+                return;
+            }
+
+            businessData.push(formData);
+            localStorage.setItem('businessData', JSON.stringify(businessData));
+
+            // Add activity
+            addActivity('new_data', `New business data added: ${formData.businessName}`);
+
+            // Add notification
+            addNotification('New Business Data', `${formData.businessName} has been added to the system`);
+
+            // Show success message
+            showToast('New business data submitted successfully!');
+
+            // Reset form
+            resetForm('new-data');
+
+            // Update data table if we're on that tab
+            if (!document.getElementById('data-view').classList.contains('hidden')) {
+                renderDataTable();
+            }
+        }
+
+        function submitDailyCall() {
+            const formData = {
+                id: Date.now().toString(),
+                type: 'Daily Calls',
+                callDate: document.getElementById('call-date').value,
+                businessName: document.getElementById('call-business-name').value,
+                contactPerson: document.getElementById('call-contact-person').value,
+                contactNumber: document.getElementById('call-contact-number').value,
+                callDuration: document.getElementById('call-duration').value,
+                callOutcome: document.getElementById('call-outcome').value,
+                followUpDate: document.getElementById('follow-up-date').value,
+                callTakenBy: document.getElementById('call-taken-by').value,
+                callSummary: document.getElementById('call-summary').value,
+                status: 'Completed',
+                timestamp: new Date().toISOString(),
+                date: new Date().toLocaleDateString()
+            };
+
+            // Validate required fields
+            if (!formData.callDate || !formData.businessName || !formData.contactPerson || !formData.contactNumber || !formData.callTakenBy) {
+                alert('Please fill in all required fields');
+                return;
+            }
+
+            dailyCallsData.push(formData);
+            localStorage.setItem('dailyCallsData', JSON.stringify(dailyCallsData));
+
+            // Add activity
+            addActivity('call', `Daily call recorded with ${formData.businessName}`);
+
+            // Add notification
+            addNotification('Daily Call Recorded', `Call with ${formData.businessName} has been saved`);
+
+            showToast('Daily call record saved successfully!');
+
+            // Reset form
+            resetForm('daily-calls');
+
+            // Update data table if we're on that tab
+            if (!document.getElementById('data-view').classList.contains('hidden')) {
+                renderDataTable();
+            }
+        }
+
+        function submitSalesReport() {
+            const formData = {
+                id: Date.now().toString(),
+                type: 'Sales Reports',
+                reportPeriod: document.getElementById('report-period').value,
+                dateFrom: document.getElementById('date-from').value,
+                dateTo: document.getElementById('date-to').value,
+                totalSales: document.getElementById('total-sales').value,
+                newCustomers: document.getElementById('new-customers').value,
+                topProduct: document.getElementById('top-product').value,
+                conversionRate: document.getElementById('conversion-rate').value,
+                salesRepresentative: document.getElementById('sales-representative').value,
+                region: document.getElementById('sales-region').value,
+                analysis: document.getElementById('sales-analysis').value,
+                status: 'Generated',
+                generatedDate: new Date().toLocaleDateString(),
+                date: new Date().toLocaleDateString()
+            };
+
+            // Validate required fields
+            if (!formData.reportPeriod || !formData.dateFrom || !formData.dateTo || !formData.totalSales || !formData.salesRepresentative) {
+                alert('Please fill in all required fields');
+                return;
+            }
+
+            salesReportsData.push(formData);
+            localStorage.setItem('salesReportsData', JSON.stringify(salesReportsData));
+
+            // Add activity
+            addActivity('sales_report', `Sales report generated for ${formData.reportPeriod} period`);
+
+            // Add notification
+            addNotification('Sales Report Generated', `${formData.reportPeriod} sales report has been created`);
+
+            showToast('Sales report generated successfully!');
+
+            // Reset form
+            resetForm('sales-report');
+
+            // Update data table if we're on that tab
+            if (!document.getElementById('data-view').classList.contains('hidden')) {
+                renderDataTable();
+            }
+        }
+
+        function submitAMC() {
+            const services = [];
+            if (document.getElementById('service-hardware').checked) services.push('Hardware Maintenance');
+            if (document.getElementById('service-software').checked) services.push('Software Updates');
+            if (document.getElementById('service-support').checked) services.push('24/7 Support');
+            if (document.getElementById('service-onsite').checked) services.push('On-site Visits');
+            if (document.getElementById('service-remote').checked) services.push('Remote Assistance');
+            if (document.getElementById('service-training').checked) services.push('Training Sessions');
+
+            const formData = {
+                id: Date.now().toString(),
+                type: 'AMC Contracts',
+                clientName: document.getElementById('amc-client-name').value,
+                contractId: document.getElementById('amc-contract-id').value,
+                startDate: document.getElementById('amc-start-date').value,
+                endDate: document.getElementById('amc-end-date').value,
+                contractValue: document.getElementById('amc-contract-value').value,
+                paymentStatus: document.getElementById('amc-payment-status').value,
+                renewalDate: document.getElementById('amc-renewal-date').value,
+                accountManager: document.getElementById('amc-account-manager').value,
+                services: services,
+                status: 'Active',
+                createdDate: new Date().toLocaleDateString(),
+                date: new Date().toLocaleDateString()
+            };
+
+            // Validate required fields
+            if (!formData.clientName || !formData.contractId || !formData.startDate || !formData.endDate || !formData.contractValue || !formData.accountManager) {
+                alert('Please fill in all required fields');
+                return;
+            }
+
+            amcData.push(formData);
+            localStorage.setItem('amcData', JSON.stringify(amcData));
+
+            // Add activity
+            addActivity('amc', `AMC contract created for ${formData.clientName}`);
+
+            // Add notification
+            addNotification('AMC Contract Created', `New contract for ${formData.clientName} has been saved`);
+
+            showToast('AMC contract saved successfully!');
+
+            // Reset form
+            resetForm('amc');
+
+            // Update data table if we're on that tab
+            if (!document.getElementById('data-view').classList.contains('hidden')) {
+                renderDataTable();
+            }
+        }
+
+        // Form reset function
+        function resetForm(formId) {
+            document.querySelectorAll(`#${formId} input, #${formId} select, #${formId} textarea`).forEach(element => {
+                if (element.type !== 'button') element.value = '';
+            });
+            document.querySelectorAll(`#${formId} input[type="checkbox"]`).forEach(checkbox => {
+                checkbox.checked = false;
+            });
+        }
+
+        // Toast notification function
+        function showToast(message) {
+            const toast = document.createElement('div');
+            toast.className = 'fixed top-4 right-4 bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg z-50 transform translate-x-full transition-transform duration-300';
+            toast.textContent = message;
+            document.body.appendChild(toast);
+
+            setTimeout(() => {
+                toast.classList.remove('translate-x-full');
+            }, 100);
+
+            setTimeout(() => {
+                toast.classList.add('translate-x-full');
+                setTimeout(() => {
+                    document.body.removeChild(toast);
+                }, 300);
+            }, 3000);
+        }
+
+        // Form status function
+        function showFormStatus(message) {
+            const statusElement = document.getElementById('form-status');
+            const messageElement = document.getElementById('status-message');
+
+            messageElement.textContent = message;
+            statusElement.classList.remove('hidden');
+
+            setTimeout(() => {
+                statusElement.classList.add('hidden');
+            }, 3000);
+        }
+
+        // Render data table with all stored data
+        function renderDataTable() {
+            const tableBody = document.getElementById('data-table-body');
+            tableBody.innerHTML = '';
+
+            // Combine all data
+            const allData = [
+                ...businessData.map(item => ({...item,
+                    dataType: 'business'
+                })),
+                ...dailyCallsData.map(item => ({...item,
+                    dataType: 'call'
+                })),
+                ...salesReportsData.map(item => ({...item,
+                    dataType: 'sales'
+                })),
+                ...amcData.map(item => ({...item,
+                    dataType: 'amc'
+                }))
+            ];
+
+            if (allData.length === 0) {
+                tableBody.innerHTML = `
+                    <tr>
+                        <td colspan="8" class="p-4 text-center text-gray-500">
+                            No data available. Submit data using the forms.
+                        </td>
+                    </tr>
+                `;
+                document.getElementById('data-count').textContent = 'Showing 0 entries';
+                return;
+            }
+
+            // Sort by date (newest first)
+            allData.sort((a, b) => new Date(b.date || b.timestamp || b.generatedDate || b.createdDate) - new Date(a.date || a.timestamp || a.generatedDate || a.createdDate));
+
+            allData.forEach((item, index) => {
+                const row = document.createElement('tr');
+                row.className = 'border-b border-gray-200';
+
+                let nameTitle = '';
+                let contactClient = '';
+                let details = '';
+                let amountValue = '';
+
+                if (item.dataType === 'business') {
+                    nameTitle = item.businessName;
+                    contactClient = item.contact;
+                    details = `${item.category} - ${item.product}`;
+                    amountValue = `₹${item.amount}`;
+                } else if (item.dataType === 'call') {
+                    nameTitle = item.businessName;
+                    contactClient = item.contactPerson;
+                    details = `Call: ${item.callOutcome} - ${item.callDuration}min`;
+                    amountValue = '-';
+                } else if (item.dataType === 'sales') {
+                    nameTitle = `${item.reportPeriod} Sales Report`;
+                    contactClient = item.salesRepresentative;
+                    details = `Region: ${item.region} | Customers: ${item.newCustomers}`;
+                    amountValue = `$${item.totalSales}`;
+                } else if (item.dataType === 'amc') {
+                    nameTitle = item.clientName;
+                    contactClient = item.accountManager;
+                    details = `Contract: ${item.contractId} | Services: ${item.services.length}`;
+                    amountValue = `₹${item.contractValue}`;
+                }
+
+                row.innerHTML = `
+                    <td class="p-3"><span class="px-2 py-1 bg-blue-100 text-blue-800 rounded-full text-xs">${item.type}</span></td>
+                    <td class="p-3 font-medium">${nameTitle}</td>
+                    <td class="p-3">${contactClient}</td>
+                    <td class="p-3">${details}</td>
+                    <td class="p-3">${amountValue}</td>
+                    <td class="p-3">${item.date || item.timestamp?.split('T')[0] || item.generatedDate || item.createdDate}</td>
+                    <td class="p-3"><span class="px-2 py-1 ${getStatusColor(item.status)} rounded-full text-xs">${item.status}</span></td>
+                    <td class="p-3">
+                        <button class="text-blue-600 hover:text-blue-800 mr-2" onclick="editData('${item.id}', '${item.dataType}')">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="text-red-600 hover:text-red-800" onclick="deleteData('${item.id}', '${item.dataType}')">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                `;
+                tableBody.appendChild(row);
+            });
+
+            document.getElementById('data-count').textContent = `Showing 1 to ${allData.length} of ${allData.length} entries`;
+        }
+
+        function getStatusColor(status) {
+            switch (status) {
+                case 'Active':
+                    return 'bg-green-100 text-green-800';
+                case 'Pending':
+                    return 'bg-yellow-100 text-yellow-800';
+                case 'Completed':
+                    return 'bg-blue-100 text-blue-800';
+                case 'Generated':
+                    return 'bg-purple-100 text-purple-800';
+                default:
+                    return 'bg-gray-100 text-gray-800';
+            }
+        }
+
+        // Data view functions
+        function filterData() {
+            const searchTerm = document.getElementById('data-search').value.toLowerCase();
+            const category = document.getElementById('data-category').value.toLowerCase();
+            const status = document.getElementById('data-status').value.toLowerCase();
+            const rows = document.querySelectorAll('#data-table-body tr');
+
+            let visibleCount = 0;
+
+            rows.forEach(row => {
+                if (row.cells.length < 7) {
+                    row.style.display = '';
+                    visibleCount++;
+                    return;
+                }
+
+                const type = row.cells[0].textContent.toLowerCase();
+                const name = row.cells[1].textContent.toLowerCase();
+                const contact = row.cells[2].textContent.toLowerCase();
+                const details = row.cells[3].textContent.toLowerCase();
+                const rowStatus = row.cells[6].textContent.toLowerCase();
+
+                const matchesSearch = name.includes(searchTerm) || contact.includes(searchTerm) || details.includes(searchTerm);
+                const matchesCategory = category === '' || type.includes(category);
+                const matchesStatus = status === '' || rowStatus.includes(status);
+
+                if (matchesSearch && matchesCategory && matchesStatus) {
+                    row.style.display = '';
+                    visibleCount++;
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+
+            document.getElementById('data-count').textContent = `Showing ${visibleCount} entries`;
+        }
+
+        function editData(id, type) {
+            let item;
+            if (type === 'business') {
+                item = businessData.find(item => item.id === id);
+                if (item) {
+                    // Populate form with data
+                    document.getElementById('business-name').value = item.businessName;
+                    document.getElementById('business-owner').value = item.owner;
+                    document.getElementById('business-contact').value = item.contact;
+                    document.getElementById('business-city').value = item.city;
+                    document.getElementById('business-category').value = item.category;
+                    document.getElementById('business-product').value = item.product;
+                    document.getElementById('business-amount').value = item.amount;
+                    document.getElementById('business-response').value = item.response;
+                    document.getElementById('business-remark').value = item.remark;
+
+                    // Switch to new data tab
+                    switchTab('new-data');
+
+                    // Remove the item from data (will be re-added on submit)
+                    businessData = businessData.filter(item => item.id !== id);
+                    localStorage.setItem('businessData', JSON.stringify(businessData));
+
+                    showToast('Business data loaded for editing. Submit to save changes.');
+                }
+            }
+            // Similar implementations for other types can be added here
+        }
+
+        function deleteData(id, type) {
+            if (confirm('Are you sure you want to delete this record?')) {
+                if (type === 'business') {
+                    businessData = businessData.filter(item => item.id !== id);
+                    localStorage.setItem('businessData', JSON.stringify(businessData));
+                } else if (type === 'call') {
+                    dailyCallsData = dailyCallsData.filter(item => item.id !== id);
+                    localStorage.setItem('dailyCallsData', JSON.stringify(dailyCallsData));
+                } else if (type === 'sales') {
+                    salesReportsData = salesReportsData.filter(item => item.id !== id);
+                    localStorage.setItem('salesReportsData', JSON.stringify(salesReportsData));
+                } else if (type === 'amc') {
+                    amcData = amcData.filter(item => item.id !== id);
+                    localStorage.setItem('amcData', JSON.stringify(amcData));
+                }
+
+                renderDataTable();
+                showToast('Record deleted successfully!');
+
+                // Add activity
+                addActivity('delete', `Record deleted from ${type} data`);
+            }
+        }
+
+        // Activity functions
+        function addActivity(type, message) {
+            const activity = {
+                id: Date.now().toString(),
+                type: type,
+                message: message,
+                timestamp: new Date().toISOString(),
+                time: 'Just now'
+            };
+
+            recentActivities.unshift(activity);
+
+            // Keep only last 50 activities
+            if (recentActivities.length > 50) {
+                recentActivities = recentActivities.slice(0, 50);
+            }
+
+            localStorage.setItem('recentActivities', JSON.stringify(recentActivities));
+            loadRecentActivities();
+        }
+
+        function loadRecentActivities() {
+            const activitiesContainer = document.getElementById('recent-activities');
+            activitiesContainer.innerHTML = '';
+
+            // Show only last 4 activities
+            const recent = recentActivities.slice(0, 4);
+
+            if (recent.length === 0) {
+                activitiesContainer.innerHTML = `
+                    <div class="text-center text-gray-500 py-4">
+                        No recent activities
+                    </div>
+                `;
+                return;
+            }
+
+            recent.forEach(activity => {
+                let iconClass = '';
+                let bgColor = '';
+
+                switch (activity.type) {
+                    case 'login':
+                        iconClass = 'fas fa-sign-in-alt text-green-600';
+                        bgColor = 'bg-green-100';
+                        break;
+                    case 'logout':
+                        iconClass = 'fas fa-sign-out-alt text-red-600';
+                        bgColor = 'bg-red-100';
+                        break;
+                    case 'new_data':
+                        iconClass = 'fas fa-plus-circle text-blue-600';
+                        bgColor = 'bg-blue-100';
+                        break;
+                    case 'call':
+                        iconClass = 'fas fa-phone-alt text-purple-600';
+                        bgColor = 'bg-purple-100';
+                        break;
+                    case 'sales_report':
+                        iconClass = 'fas fa-chart-line text-orange-600';
+                        bgColor = 'bg-orange-100';
+                        break;
+                    case 'amc':
+                        iconClass = 'fas fa-calendar-check text-indigo-600';
+                        bgColor = 'bg-indigo-100';
+                        break;
+                    case 'delete':
+                        iconClass = 'fas fa-trash text-red-600';
+                        bgColor = 'bg-red-100';
+                        break;
+                    default:
+                        iconClass = 'fas fa-info-circle text-gray-600';
+                        bgColor = 'bg-gray-100';
+                }
+
+                const activityElement = document.createElement('div');
+                activityElement.className = 'flex items-start';
+                activityElement.innerHTML = `
+                    <div class="${bgColor} w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0">
+                        <i class="${iconClass}"></i>
+                    </div>
+                    <div class="ml-4">
+                        <h4 class="font-medium">${activity.message}</h4>
+                        <p class="text-gray-400 text-xs mt-1">${activity.time}</p>
+                    </div>
+                `;
+
+                activitiesContainer.appendChild(activityElement);
+            });
+        }
+
+        function showAllActivities() {
+            const modal = document.getElementById('activities-modal');
+            const content = document.getElementById('activities-content');
+
+            content.innerHTML = '';
+
+            if (recentActivities.length === 0) {
+                content.innerHTML = `
+                    <div class="text-center text-gray-500 py-8">
+                        No activities recorded yet
+                    </div>
+                `;
+            } else {
+                recentActivities.forEach(activity => {
+                    let iconClass = '';
+                    let textColor = '';
+
+                    switch (activity.type) {
+                        case 'login':
+                            iconClass = 'fas fa-sign-in-alt';
+                            textColor = 'text-green-600';
+                            break;
+                        case 'logout':
+                            iconClass = 'fas fa-sign-out-alt';
+                            textColor = 'text-red-600';
+                            break;
+                        case 'new_data':
+                            iconClass = 'fas fa-plus-circle';
+                            textColor = 'text-blue-600';
+                            break;
+                        case 'call':
+                            iconClass = 'fas fa-phone-alt';
+                            textColor = 'text-purple-600';
+                            break;
+                        case 'sales_report':
+                            iconClass = 'fas fa-chart-line';
+                            textColor = 'text-orange-600';
+                            break;
+                        case 'amc':
+                            iconClass = 'fas fa-calendar-check';
+                            textColor = 'text-indigo-600';
+                            break;
+                        case 'delete':
+                            iconClass = 'fas fa-trash';
+                            textColor = 'text-red-600';
+                            break;
+                        default:
+                            iconClass = 'fas fa-info-circle';
+                            textColor = 'text-gray-600';
+                    }
+
+                    const activityElement = document.createElement('div');
+                    activityElement.className = 'flex items-start border-b border-gray-200 py-3';
+                    activityElement.innerHTML = `
+                        <div class="${textColor} mr-3 mt-1">
+                            <i class="${iconClass}"></i>
+                        </div>
+                        <div class="flex-1">
+                            <p class="font-medium">${activity.message}</p>
+                            <p class="text-gray-500 text-sm">${new Date(activity.timestamp).toLocaleString()}</p>
+                        </div>
+                    `;
+
+                    content.appendChild(activityElement);
+                });
+            }
+
+            modal.classList.remove('hidden');
+        }
+
+        function closeActivitiesModal() {
+            document.getElementById('activities-modal').classList.add('hidden');
+        }
+
+        // Notification functions
+        function addNotification(title, message) {
+            const notification = {
+                id: Date.now().toString(),
+                type: 'info',
+                title: title,
+                message: message,
+                time: 'Just now',
+                read: false
+            };
+
+            notifications.unshift(notification);
+            localStorage.setItem('notifications', JSON.stringify(notifications));
+            updateNotificationCount();
+        }
+
+        function updateNotificationCount() {
+            const unreadCount = notifications.filter(n => !n.read).length;
+            document.getElementById('notification-count').textContent = unreadCount;
+        }
+
+        function showNotifications() {
+            const modal = document.getElementById('notifications-modal');
+            const content = document.getElementById('notifications-content');
+
+            content.innerHTML = '';
+
+            if (notifications.length === 0) {
+                content.innerHTML = `
+                    <div class="text-center text-gray-500 py-8">
+                        No notifications
+                    </div>
+                `;
+            } else {
+                notifications.forEach(notification => {
+                    let iconClass = '';
+                    let textColor = '';
+
+                    switch (notification.type) {
+                        case 'success':
+                            iconClass = 'fas fa-check-circle';
+                            textColor = 'text-green-600';
+                            break;
+                        case 'warning':
+                            iconClass = 'fas fa-exclamation-triangle';
+                            textColor = 'text-yellow-600';
+                            break;
+                        case 'error':
+                            iconClass = 'fas fa-times-circle';
+                            textColor = 'text-red-600';
+                            break;
+                        default:
+                            iconClass = 'fas fa-info-circle';
+                            textColor = 'text-blue-600';
+                    }
+
+                    const notificationElement = document.createElement('div');
+                    notificationElement.className = `flex items-start border-b border-gray-200 py-3 ${notification.read ? 'opacity-70' : ''}`;
+                    notificationElement.innerHTML = `
+                        <div class="${textColor} mr-3 mt-1">
+                            <i class="${iconClass}"></i>
+                        </div>
+                        <div class="flex-1">
+                            <h4 class="font-medium">${notification.title}</h4>
+                            <p class="text-gray-600 text-sm">${notification.message}</p>
+                            <p class="text-gray-400 text-xs mt-1">${notification.time}</p>
+                        </div>
+                    `;
+
+                    content.appendChild(notificationElement);
+                });
+            }
+
+            modal.classList.remove('hidden');
+
+            // Mark all as read
+            notifications.forEach(notification => {
+                notification.read = true;
+            });
+            localStorage.setItem('notifications', JSON.stringify(notifications));
+            updateNotificationCount();
+        }
+
+        function closeNotificationsModal() {
+            document.getElementById('notifications-modal').classList.add('hidden');
+        }
+
+        // User profile functions
+        function showUserProfile() {
+            const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+            if (!currentUser) return;
+
+            const modal = document.getElementById('user-profile-modal');
+            const content = document.getElementById('profile-content');
+
+            content.innerHTML = `
+                <div class="space-y-4">
+                    <div class="flex items-center space-x-4">
+                        <div class="bg-blue-100 w-16 h-16 rounded-full flex items-center justify-center">
+                            <span class="text-blue-800 font-bold text-xl">${currentUser.name.split(' ').map(n => n[0]).join('')}</span>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-lg">${currentUser.name}</h4>
+                            <p class="text-gray-600">${currentUser.position}</p>
+                        </div>
+                    </div>
+                    
+                    <div class="grid grid-cols-2 gap-4 pt-4 border-t border-gray-200">
+                        <div>
+                            <label class="text-gray-500 text-sm">Employee ID</label>
+                            <p class="font-medium">${currentUser.id}</p>
+                        </div>
+                        <div>
+                            <label class="text-gray-500 text-sm">Department</label>
+                            <p class="font-medium">${currentUser.department}</p>
+                        </div>
+                        <div>
+                            <label class="text-gray-500 text-sm">Email</label>
+                            <p class="font-medium">${currentUser.email}</p>
+                        </div>
+                        <div>
+                            <label class="text-gray-500 text-sm">Phone</label>
+                            <p class="font-medium">${currentUser.phone}</p>
+                        </div>
+                        <div class="col-span-2">
+                            <label class="text-gray-500 text-sm">Address</label>
+                            <p class="font-medium">${currentUser.address}</p>
+                        </div>
+                        <div class="col-span-2">
+                            <label class="text-gray-500 text-sm">Education</label>
+                            <p class="font-medium">${currentUser.education}</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            modal.classList.remove('hidden');
+        }
+
+        function closeProfileModal() {
+            document.getElementById('user-profile-modal').classList.add('hidden');
+        }
+
+        // Task management functions
+        function addTask() {
+            const taskInput = document.getElementById('new-task-input');
+            const taskText = taskInput.value.trim();
+
+            if (taskText) {
+                const todoList = document.getElementById('todo-list');
+                const taskId = 'task-' + Date.now();
+
+                const taskElement = document.createElement('div');
+                taskElement.className = 'task-item bg-white p-4 rounded-lg shadow cursor-move border-l-4 border-blue-500';
+                taskElement.draggable = true;
+                taskElement.id = taskId;
+                taskElement.setAttribute('ondragstart', 'dragStart(event)');
+                taskElement.innerHTML = `
+                    <div class="flex justify-between">
+                        <div>${taskText}</div>
+                        <button class="text-gray-400 hover:text-red-500" onclick="deleteTask('${taskId}')">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                    <div class="text-xs text-gray-500 mt-2">Due: ${new Date().toLocaleDateString()}</div>
+                `;
+
+                todoList.appendChild(taskElement);
+                taskInput.value = '';
+
+                updateTaskCounts();
+
+                // Add activity
+                addActivity('task', `New task added: ${taskText}`);
+            }
+        }
+
+        // Delete task
+        function deleteTask(taskId) {
+            const taskElement = document.getElementById(taskId);
+            if (taskElement) {
+                taskElement.remove();
+                updateTaskCounts();
+            }
+        }
+
+        // Update task counts
+        function updateTaskCounts() {
+            document.getElementById('todo-count').textContent = document.getElementById('todo-list').children.length;
+            document.getElementById('in-progress-count').textContent = document.getElementById('in-progress-list').children.length;
+            document.getElementById('done-count').textContent = document.getElementById('done-list').children.length;
+        }
+
+        // Drag and drop functions
+        let draggedElement = null;
+
+        function dragStart(event) {
+            draggedElement = event.target;
+            event.dataTransfer.setData('text/plain', event.target.id);
+            event.target.classList.add('dragging');
+        }
+
+        function allowDrop(event) {
+            event.preventDefault();
+            event.target.classList.add('drag-over');
+        }
+
+        function dragLeave(event) {
+            event.target.classList.remove('drag-over');
+        }
+
+        function drop(event) {
+            event.preventDefault();
+            event.target.classList.remove('drag-over');
+
+            if (draggedElement) {
+                const dropTarget = event.target.closest('[ondrop]');
+                if (dropTarget && dropTarget !== draggedElement.parentNode) {
+                    dropTarget.appendChild(draggedElement);
+                    updateTaskCounts();
+
+                    // Add activity for task movement
+                    const taskText = draggedElement.querySelector('div').textContent;
+                    const column = dropTarget.id;
+                    let status = '';
+
+                    if (column === 'todo-list') status = 'To Do';
+                    else if (column === 'in-progress-list') status = 'In Progress';
+                    else if (column === 'done-list') status = 'Done';
+
+                    addActivity('task', `Task moved to ${status}: ${taskText}`);
+                }
+            }
+        }
+
+        // Revenue chart initialization
+        function initRevenueChart() {
+            const chartContainer = document.getElementById('revenue-chart');
+            chartContainer.innerHTML = '';
+
+            const revenueData = [24000, 22000, 21000, 19000, 24569, 23000, 25000];
+            const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul'];
+            const maxRevenue = Math.max(...revenueData);
+
+            revenueData.forEach((revenue, index) => {
+                const barHeight = (revenue / maxRevenue) * 200; // Max height 200px
+                const bar = document.createElement('div');
+                bar.className = 'bar';
+                bar.style.height = `${barHeight}px`;
+                bar.style.left = `${index * 60 + 20}px`;
+                bar.title = `$${revenue.toLocaleString()} - ${months[index]}`;
+
+                const label = document.createElement('div');
+                label.className = 'absolute -bottom-6 left-0 right-0 text-center text-xs text-gray-600';
+                label.textContent = months[index];
+
+                bar.appendChild(label);
+                chartContainer.appendChild(bar);
+            });
+        }
+    </script>
+</body>
+
+</html>
